@@ -59,9 +59,8 @@ abstract contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20,
     }
 
     function __ERC20_init_unchained(string memory name_, string memory symbol_) internal onlyInitializing {
-        ERC20Storage storage $ = _getERC20Storage();
-        $._name = name_;
-        $._symbol = symbol_;
+        _setName(name_);
+        _setSymbol(symbol_);
     }
 
     /**
