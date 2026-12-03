@@ -98,7 +98,6 @@ abstract contract ERC7739Upgradeable is Initializable, AbstractSigner, EIP712Upg
             uint256 chainId,
             address verifyingContract,
             bytes32 salt,
-
         ) = eip712Domain();
         return abi.encode(keccak256(bytes(name)), keccak256(bytes(version)), chainId, verifyingContract, salt);
     }
