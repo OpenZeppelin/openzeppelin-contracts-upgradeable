@@ -1351,6 +1351,27 @@ contract ERC7540DelayShareDestinationMockUpgradeableWithInit is ERC7540DelayShar
         __ERC7540DelayShareDestinationMock_init();
     }
 }
+import "./token/ERC7540DelayMockUpgradeable.sol";
+
+contract ERC7540DelayCappedHooksMockUpgradeableWithInit is ERC7540DelayCappedHooksMockUpgradeable {
+    constructor() payable initializer {
+        __ERC7540DelayCappedHooksMock_init();
+    }
+}
+import "./token/ERC7540DelayMockUpgradeable.sol";
+
+contract ERC7540DelayCappedDepositRedeemHooksMockUpgradeableWithInit is ERC7540DelayCappedDepositRedeemHooksMockUpgradeable {
+    constructor() payable initializer {
+        __ERC7540DelayCappedDepositRedeemHooksMock_init();
+    }
+}
+import "./token/ERC7540DelayMockUpgradeable.sol";
+
+contract ERC7540DelayCappedViewsMockUpgradeableWithInit is ERC7540DelayCappedViewsMockUpgradeable {
+    constructor() payable initializer {
+        __ERC7540DelayCappedViewsMock_init();
+    }
+}
 import "./token/ERC7540EpochMockUpgradeable.sol";
 
 contract ERC7540EpochMockUpgradeableWithInit is ERC7540EpochMockUpgradeable {

@@ -31,6 +31,14 @@ import {Initializable} from "@openzeppelin/contracts/proxy/utils/Initializable.s
  * Override {redeemDelay} to customize the waiting period (default: 1 hour) and {clock} to
  * change the time source (default: `block.timestamp`).
  *
+ * NOTE: Redeem claims can be capped per call by overriding {_asyncMaxRedeem} (or {maxRedeem}) to limit {redeem},
+ * and {_asyncMaxWithdraw} (or {maxWithdraw}) to limit {withdraw}. The two limits are independent: capping only one
+ * of them leaves the other claim function uncapped. Such overrides MUST only restrict the limit, never return more
+ * than the parent implementation: a larger limit lets a controller claim assets for shares it never requested to
+ * redeem. {withdraw} consumes the shares worth the withdrawn assets at the current rate (rounded up), except when
+ * it withdraws all the assets the claimable shares are worth: it then consumes all of them, so no remainder worth
+ * less than one asset stays in the request.
+ *
  * NOTE: This module does not support temporary share custody through {_redeemShareDestination}. The constructor
  * tries to enforce that property, but the check runs once at construction and only sees the value
  * {_redeemShareDestination} returns then, so it cannot catch an override that reads storage written later.
@@ -125,12 +133,15 @@ abstract contract ERC7540DelayRedeemUpgradeable is Initializable, ERC7540Upgrade
 
     /**
      * @dev Consumes the shares worth `assets` at the current rate (rounded up) from claimable redeems and returns them.
-     * Withdrawing the full {maxWithdraw} consumes all of the claimable shares.
+     * If `assets` is all the claimable redeems are worth, consumes all of them instead.
      */
     function _consumeClaimableWithdraw(uint256 assets, address controller) internal virtual override returns (uint256) {
         ERC7540DelayRedeemStorage storage $ = _getERC7540DelayRedeemStorage();
+        uint256 claimable = _readyRedeemAt(controller, clock());
         uint256 shares =
-            assets == maxWithdraw(controller) ? maxRedeem(controller) : _convertToShares(assets, Math.Rounding.Ceil);
+            assets == _convertToAssets(claimable, Math.Rounding.Floor)
+                ? claimable
+                : _convertToShares(assets, Math.Rounding.Ceil);
         $._claimedRedeems[controller] += shares;
         return shares;
     }
@@ -177,7 +188,7 @@ abstract contract ERC7540DelayRedeemUpgradeable is Initializable, ERC7540Upgrade
         }
     }
 
-    /// @dev Returns the asset-equivalent of {_asyncMaxRedeem} (rounded down).
+    /// @dev Returns the asset-equivalent of the total claimable shares for `owner` (rounded down).
     function _asyncMaxWithdraw(address owner) internal view virtual override returns (uint256) {
         return _convertToAssets(_readyRedeemAt(owner, clock()), Math.Rounding.Floor);
     }
