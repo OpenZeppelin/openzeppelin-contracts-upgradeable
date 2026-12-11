@@ -984,6 +984,76 @@ contract StorageSlotMockUpgradeableWithInit is StorageSlotMockUpgradeable {
         __StorageSlotMock_init();
     }
 }
+import "./Structs.storageUpgradeable.sol";
+
+contract BitMapsStorageLayoutUpgradeableWithInit is BitMapsStorageLayoutUpgradeable {
+    constructor() payable initializer {
+        __BitMapsStorageLayout_init();
+    }
+}
+import "./Structs.storageUpgradeable.sol";
+
+contract CheckpointsStorageLayoutUpgradeableWithInit is CheckpointsStorageLayoutUpgradeable {
+    constructor() payable initializer {
+        __CheckpointsStorageLayout_init();
+    }
+}
+import "./Structs.storageUpgradeable.sol";
+
+contract CircularBufferStorageLayoutUpgradeableWithInit is CircularBufferStorageLayoutUpgradeable {
+    constructor() payable initializer {
+        __CircularBufferStorageLayout_init();
+    }
+}
+import "./Structs.storageUpgradeable.sol";
+
+contract DoubleEndedQueueStorageLayoutUpgradeableWithInit is DoubleEndedQueueStorageLayoutUpgradeable {
+    constructor() payable initializer {
+        __DoubleEndedQueueStorageLayout_init();
+    }
+}
+import "./Structs.storageUpgradeable.sol";
+
+contract EnumerableMapStorageLayoutUpgradeableWithInit is EnumerableMapStorageLayoutUpgradeable {
+    constructor() payable initializer {
+        __EnumerableMapStorageLayout_init();
+    }
+}
+import "./Structs.storageUpgradeable.sol";
+
+contract EnumerableSetStorageLayoutUpgradeableWithInit is EnumerableSetStorageLayoutUpgradeable {
+    constructor() payable initializer {
+        __EnumerableSetStorageLayout_init();
+    }
+}
+import "./Structs.storageUpgradeable.sol";
+
+contract HeapStorageLayoutUpgradeableWithInit is HeapStorageLayoutUpgradeable {
+    constructor() payable initializer {
+        __HeapStorageLayout_init();
+    }
+}
+import "./Structs.storageUpgradeable.sol";
+
+contract MerkleTreeStorageLayoutUpgradeableWithInit is MerkleTreeStorageLayoutUpgradeable {
+    constructor() payable initializer {
+        __MerkleTreeStorageLayout_init();
+    }
+}
+import "./Structs.storageUpgradeable.sol";
+
+contract RateLimiterStorageLayoutUpgradeableWithInit is RateLimiterStorageLayoutUpgradeable {
+    constructor() payable initializer {
+        __RateLimiterStorageLayout_init();
+    }
+}
+import "./Structs.storageUpgradeable.sol";
+
+contract TransientSlotStorageLayoutUpgradeableWithInit is TransientSlotStorageLayoutUpgradeable {
+    constructor() payable initializer {
+        __TransientSlotStorageLayout_init();
+    }
+}
 import "./TimelockReentrantUpgradeable.sol";
 
 contract TimelockReentrantUpgradeableWithInit is TimelockReentrantUpgradeable {
