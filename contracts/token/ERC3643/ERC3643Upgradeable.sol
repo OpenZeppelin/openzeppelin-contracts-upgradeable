@@ -166,12 +166,11 @@ abstract contract ERC3643Upgradeable is Initializable, ERC20Upgradeable, Pausabl
     }
 
     function __ERC3643_init_unchained(address identityRegistry_, address compliance_, address onchainID_) internal onlyInitializing {
-        ERC3643Storage storage $ = _getERC3643Storage();
         require(identityRegistry_ != address(0), ERC3643MissingIdentityRegistry());
         require(compliance_ != address(0), ERC3643MissingCompliance());
         _setIdentityRegistry(identityRegistry_);
         _setCompliance(compliance_, true);
-        $._onchainID = onchainID_; // zero address allowed for no onchainID
+        _setOnchainID(onchainID_); // zero address allowed for no onchainID
         _emitUpdatedTokenInformation();
     }
 
@@ -215,16 +214,19 @@ abstract contract ERC3643Upgradeable is Initializable, ERC20Upgradeable, Pausabl
     /// @inheritdoc IERC3643
     function setName(string memory name_) public virtual onlyAdmin {
         _setName(name_);
+        _emitUpdatedTokenInformation();
     }
 
     /// @inheritdoc IERC3643
     function setSymbol(string memory symbol_) public virtual onlyAdmin {
         _setSymbol(symbol_);
+        _emitUpdatedTokenInformation();
     }
 
     /// @inheritdoc IERC3643
     function setOnchainID(address onchainID_) public virtual onlyAdmin {
         _setOnchainID(onchainID_);
+        _emitUpdatedTokenInformation();
     }
 
     /// @inheritdoc IERC3643
@@ -375,23 +377,15 @@ abstract contract ERC3643Upgradeable is Initializable, ERC20Upgradeable, Pausabl
      */
     function _checkAdmin() internal virtual;
 
-    /// @inheritdoc ERC20Upgradeable
-    function _setName(string memory name_) internal virtual override {
-        super._setName(name_);
-        _emitUpdatedTokenInformation();
-    }
-
-    /// @inheritdoc ERC20Upgradeable
-    function _setSymbol(string memory symbol_) internal virtual override {
-        super._setSymbol(symbol_);
-        _emitUpdatedTokenInformation();
-    }
-
-    /// @dev Internal version of {IERC3643-setOnchainID}.
+    /**
+     * @dev Internal version of {IERC3643-setOnchainID}, without access restriction.
+     *
+     * NOTE: Like {ERC20-_setName} and {ERC20-_setSymbol}, this function does not emit
+     * {UpdatedTokenInformation}. Call {_emitUpdatedTokenInformation} once all changes are made.
+     */
     function _setOnchainID(address onchainID_) internal virtual {
         ERC3643Storage storage $ = _getERC3643Storage();
         $._onchainID = onchainID_;
-        _emitUpdatedTokenInformation();
     }
 
     /// @dev Overload that records `_msgSender()` as the actor on the {AddressFrozen} event.
@@ -600,6 +594,13 @@ abstract contract ERC3643Upgradeable is Initializable, ERC20Upgradeable, Pausabl
         }
     }
 
+    /**
+     * @dev Emits an {UpdatedTokenInformation} event with the current token information. This function
+     * should be called after all updates to `name()`, `symbol()`, `decimals()`, `version()`, or `onchainID()`.
+     *
+     * NOTE: {ERC20-_setName}, {ERC20-_setSymbol} and {_setOnchainID} don't emit this event and
+     * should be followed by a call to this function.
+     */
     function _emitUpdatedTokenInformation() internal virtual {
         emit UpdatedTokenInformation(name(), symbol(), decimals(), version(), onchainID());
     }
