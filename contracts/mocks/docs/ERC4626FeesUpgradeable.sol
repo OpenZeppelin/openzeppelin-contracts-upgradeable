@@ -2,9 +2,7 @@
 
 pragma solidity ^0.8.20;
 
-import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {ERC4626Upgradeable} from "../../token/ERC20/extensions/ERC4626Upgradeable.sol";
-import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {Initializable} from "@openzeppelin/contracts/proxy/utils/Initializable.sol";
 
@@ -59,7 +57,7 @@ abstract contract ERC4626FeesUpgradeable is Initializable, ERC4626Upgradeable {
         super._deposit(caller, receiver, assets, shares);
 
         if (fee > 0 && recipient != address(this)) {
-            SafeERC20.safeTransfer(IERC20(asset()), recipient, fee);
+            _transferOut(recipient, fee);
         }
     }
 
@@ -74,11 +72,13 @@ abstract contract ERC4626FeesUpgradeable is Initializable, ERC4626Upgradeable {
         uint256 fee = _feeOnRaw(assets, _exitFeeBasisPoints());
         address recipient = _exitFeeRecipient();
 
-        super._withdraw(caller, receiver, owner, assets, shares);
-
+        // Pay the fee before sending the assets, so that `receiver` can only reenter once the vault is settled. The
+        // fee recipient gets control before the shares are burned, so it must be trusted not to reenter the vault.
         if (fee > 0 && recipient != address(this)) {
-            SafeERC20.safeTransfer(IERC20(asset()), recipient, fee);
+            _transferOut(recipient, fee);
         }
+
+        super._withdraw(caller, receiver, owner, assets, shares);
     }
 
     // === Fee configuration ===
