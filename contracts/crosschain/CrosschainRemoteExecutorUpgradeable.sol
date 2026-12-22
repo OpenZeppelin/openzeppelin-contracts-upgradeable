@@ -4,9 +4,13 @@
 pragma solidity ^0.8.31;
 
 import {ERC7579Utils, Mode, CallType, ExecType} from "@openzeppelin/contracts/account/utils/draft-ERC7579Utils.sol";
-import {IERC7786GatewaySource} from "@openzeppelin/contracts/interfaces/IERC7786.sol";
+import {IERC7786GatewaySource, IERC7786Recipient} from "@openzeppelin/contracts/interfaces/IERC7786.sol";
+import {IERC721Receiver} from "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol";
+import {IERC1155Receiver} from "@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol";
 import {Bytes} from "@openzeppelin/contracts/utils/Bytes.sol";
 import {InteroperableAddress} from "@openzeppelin/contracts/utils/draft-InteroperableAddress.sol";
+import {IERC165} from "@openzeppelin/contracts/utils/introspection/IERC165.sol";
+import {ERC165Upgradeable} from "../utils/introspection/ERC165Upgradeable.sol";
 import {ERC7786Recipient} from "@openzeppelin/contracts/crosschain/ERC7786Recipient.sol";
 import {Initializable} from "@openzeppelin/contracts/proxy/utils/Initializable.sol";
 
@@ -17,7 +21,7 @@ import {Initializable} from "@openzeppelin/contracts/proxy/utils/Initializable.s
  * A {CrosschainRemoteExecutor} address can be seen as the local identity of a remote executor on another chain. It
  * holds assets and permissions for the sake of its controller.
  */
-contract CrosschainRemoteExecutorUpgradeable is Initializable, ERC7786Recipient {
+contract CrosschainRemoteExecutorUpgradeable is Initializable, IERC7786Recipient, ERC7786Recipient, ERC165Upgradeable, IERC721Receiver, IERC1155Receiver {
     using Bytes for bytes;
     using ERC7579Utils for *;
 
@@ -54,6 +58,35 @@ contract CrosschainRemoteExecutorUpgradeable is Initializable, ERC7786Recipient 
 
     function __CrosschainRemoteExecutor_init_unchained(address initialGateway, bytes memory initialController) internal onlyInitializing {
         _setup(initialGateway, initialController);
+    }
+
+    /// @dev Accepts native currency sent to the executor, such as withdrawal payouts.
+    receive() external payable virtual {}
+
+    /// @inheritdoc IERC165
+    function supportsInterface(bytes4 interfaceId) public view virtual override(IERC165, ERC165Upgradeable) returns (bool) {
+        return interfaceId == type(IERC1155Receiver).interfaceId || super.supportsInterface(interfaceId);
+    }
+
+    /// @inheritdoc IERC721Receiver
+    function onERC721Received(address, address, uint256, bytes memory) public virtual returns (bytes4) {
+        return this.onERC721Received.selector;
+    }
+
+    /// @inheritdoc IERC1155Receiver
+    function onERC1155Received(address, address, uint256, uint256, bytes memory) public virtual returns (bytes4) {
+        return this.onERC1155Received.selector;
+    }
+
+    /// @inheritdoc IERC1155Receiver
+    function onERC1155BatchReceived(
+        address,
+        address,
+        uint256[] memory,
+        uint256[] memory,
+        bytes memory
+    ) public virtual returns (bytes4) {
+        return this.onERC1155BatchReceived.selector;
     }
 
     /// @dev Accessor that returns the address of the gateway used by this remote executor.
