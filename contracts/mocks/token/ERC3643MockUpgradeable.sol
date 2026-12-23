@@ -69,6 +69,42 @@ contract ERC3643ERC165MockUpgradeable is Initializable, ERC3643MockUpgradeable, 
     }
 }
 
+/// @dev Token whose {isFrozen} also reports a global freeze set by the test, on top of the wallet freeze.
+contract ERC3643GlobalFreezeMockUpgradeable is Initializable, ERC3643MockUpgradeable {
+    bool private _globalFreeze;
+
+    function __ERC3643GlobalFreezeMock_init(
+        string memory name_,
+        string memory symbol_,
+        address identityRegistry_,
+        address compliance_,
+        address onchainID_,
+        address owner_
+    ) internal onlyInitializing {
+        __ERC20_init_unchained(name_, symbol_);
+        __ERC3643_init_unchained(identityRegistry_, compliance_, onchainID_);
+        __Ownable_init_unchained(owner_);
+        __ERC3643Mock_init_unchained(name_, symbol_, identityRegistry_, compliance_, onchainID_, owner_);
+    }
+
+    function __ERC3643GlobalFreezeMock_init_unchained(
+        string memory,
+        string memory,
+        address,
+        address,
+        address,
+        address
+    ) internal onlyInitializing {}
+
+    function setGlobalFreeze(bool globalFreeze) public {
+        _globalFreeze = globalFreeze;
+    }
+
+    function isFrozen(address account) public view override returns (bool) {
+        return super.isFrozen(account) || _globalFreeze;
+    }
+}
+
 /// @dev Identity registry where a wallet is verified when the identity it is registered with is verified.
 contract ERC3643IdentityRegistryMockUpgradeable is Initializable {
     mapping(address user => IERC3643Identity) private _identities;
