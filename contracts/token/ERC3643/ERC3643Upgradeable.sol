@@ -200,6 +200,11 @@ abstract contract ERC3643Upgradeable is Initializable, ERC20Upgradeable, Pausabl
     }
 
     /// @inheritdoc IERC3643
+    function paused() public view virtual override(PausableUpgradeable, IERC3643) returns (bool) {
+        return super.paused();
+    }
+
+    /// @inheritdoc IERC3643
     function isFrozen(address account) public view virtual returns (bool) {
         ERC3643Storage storage $ = _getERC3643Storage();
         return $._frozen[account];

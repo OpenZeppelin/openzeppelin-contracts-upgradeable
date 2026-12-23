@@ -4,9 +4,10 @@ pragma solidity ^0.8.31;
 
 import {OwnableUpgradeable} from "../../access/OwnableUpgradeable.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {IERC3643Identity} from "@openzeppelin/contracts/interfaces/IERC3643.sol";
+import {IERC3643, IERC3643Identity} from "@openzeppelin/contracts/interfaces/IERC3643.sol";
 import {ERC20Upgradeable} from "../../token/ERC20/ERC20Upgradeable.sol";
 import {ERC3643Upgradeable} from "../../token/ERC3643/ERC3643Upgradeable.sol";
+import {ERC165Upgradeable} from "../../utils/introspection/ERC165Upgradeable.sol";
 import {Initializable} from "@openzeppelin/contracts/proxy/utils/Initializable.sol";
 
 contract ERC3643MockUpgradeable is Initializable, ERC3643Upgradeable, OwnableUpgradeable {
@@ -35,6 +36,36 @@ contract ERC3643MockUpgradeable is Initializable, ERC3643Upgradeable, OwnableUpg
     // Agents are not modeled: only the owner passes the admin check.
     function _checkAdmin() internal view override {
         _checkOwner();
+    }
+}
+
+/// @dev Token that answers the {IERC3643} interface ID through ERC-165, to check the ID against the ERC.
+contract ERC3643ERC165MockUpgradeable is Initializable, ERC3643MockUpgradeable, ERC165Upgradeable {
+    function __ERC3643ERC165Mock_init(
+        string memory name_,
+        string memory symbol_,
+        address identityRegistry_,
+        address compliance_,
+        address onchainID_,
+        address owner_
+    ) internal onlyInitializing {
+        __ERC20_init_unchained(name_, symbol_);
+        __ERC3643_init_unchained(identityRegistry_, compliance_, onchainID_);
+        __Ownable_init_unchained(owner_);
+        __ERC3643Mock_init_unchained(name_, symbol_, identityRegistry_, compliance_, onchainID_, owner_);
+    }
+
+    function __ERC3643ERC165Mock_init_unchained(
+        string memory,
+        string memory,
+        address,
+        address,
+        address,
+        address
+    ) internal onlyInitializing {}
+
+    function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
+        return interfaceId == type(IERC3643).interfaceId || super.supportsInterface(interfaceId);
     }
 }
 
