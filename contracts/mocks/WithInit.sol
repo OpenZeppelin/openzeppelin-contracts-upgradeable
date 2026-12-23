@@ -1189,6 +1189,20 @@ contract ERC3643MockUpgradeableWithInit is ERC3643MockUpgradeable {
 }
 import "./token/ERC3643MockUpgradeable.sol";
 
+contract ERC3643ERC165MockUpgradeableWithInit is ERC3643ERC165MockUpgradeable {
+    constructor(
+        string memory name_,
+        string memory symbol_,
+        address identityRegistry_,
+        address compliance_,
+        address onchainID_,
+        address owner_
+    ) payable initializer {
+        __ERC3643ERC165Mock_init(name_, symbol_, identityRegistry_, compliance_, onchainID_, owner_);
+    }
+}
+import "./token/ERC3643MockUpgradeable.sol";
+
 contract ERC3643IdentityRegistryMockUpgradeableWithInit is ERC3643IdentityRegistryMockUpgradeable {
     constructor() payable initializer {
         __ERC3643IdentityRegistryMock_init();
