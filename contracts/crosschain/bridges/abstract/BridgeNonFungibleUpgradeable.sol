@@ -31,7 +31,8 @@ abstract contract BridgeNonFungibleUpgradeable is Initializable, ContextUpgradea
         uint256 tokenId
     );
 
-    /// @dev Revert reason when the address part of the interoperable address is empty or has an invalid length.
+    /// @dev Revert reason when the address part of the interoperable address is rejected by
+    /// {_isValidReceiver-bytes2-bytes-bytes-}.
     error CrosschainNonFungibleInvalidAddress();
 
     function __BridgeNonFungible_init() internal onlyInitializing {
@@ -48,7 +49,7 @@ abstract contract BridgeNonFungibleUpgradeable is Initializable, ContextUpgradea
         _onSend(from, tokenId);
 
         (bytes2 chainType, bytes memory chainReference, bytes memory addr) = InteroperableAddress.parseV1(to);
-        require(InteroperableAddress.isValidAddressLength(chainType, addr), CrosschainNonFungibleInvalidAddress());
+        require(_isValidReceiver(chainType, chainReference, addr), CrosschainNonFungibleInvalidAddress());
 
         bytes32 sendId = _sendMessageToCounterpart(
             InteroperableAddress.formatV1(chainType, chainReference, hex""),
