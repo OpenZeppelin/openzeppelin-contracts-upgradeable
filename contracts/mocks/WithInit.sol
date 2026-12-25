@@ -1477,6 +1477,13 @@ contract ERC7540EpochMockUpgradeableWithInit is ERC7540EpochMockUpgradeable {
         __ERC7540EpochMock_init(tmpShareHolder);
     }
 }
+import "./token/ERC7540EpochMockUpgradeable.sol";
+
+contract ERC7540ManualEpochMockUpgradeableWithInit is ERC7540ManualEpochMockUpgradeable {
+    constructor() payable initializer {
+        __ERC7540ManualEpochMock_init();
+    }
+}
 import "./token/ERC7540SyncDepositMockUpgradeable.sol";
 
 contract ERC7540SyncDepositMockUpgradeableWithInit is ERC7540SyncDepositMockUpgradeable {

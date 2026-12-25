@@ -44,3 +44,26 @@ abstract contract ERC7540EpochMockUpgradeable is Initializable, ERC7540EpochDepo
         return _tmpShareHolder;
     }
 }
+
+abstract contract ERC7540ManualEpochMockUpgradeable is Initializable, ERC7540EpochMockUpgradeable {
+    uint256 private _epoch;
+
+    function __ERC7540ManualEpochMock_init() internal onlyInitializing {
+        __ERC7540ManualEpochMock_init_unchained();
+    }
+
+    function __ERC7540ManualEpochMock_init_unchained() internal onlyInitializing {
+        _epoch = 1;
+    }
+    function bumpEpoch() public {
+        ++_epoch;
+    }
+
+    function currentDepositEpoch() public view virtual override returns (uint256) {
+        return _epoch;
+    }
+
+    function currentRedeemEpoch() public view virtual override returns (uint256) {
+        return _epoch;
+    }
+}
