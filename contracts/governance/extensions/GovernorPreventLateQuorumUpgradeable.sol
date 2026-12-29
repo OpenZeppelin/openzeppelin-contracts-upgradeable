@@ -49,6 +49,10 @@ abstract contract GovernorPreventLateQuorumUpgradeable is Initializable, Governo
      * @dev Initializes the vote extension parameter: the time in either number of blocks or seconds (depending on the
      * governor clock mode) that is required to pass since the moment a proposal reaches quorum until its voting period
      * ends. If necessary the voting period will be extended beyond the one set during proposal creation.
+     *
+     * IMPORTANT: The initial value is checked against {_maxLateQuorumVoteExtension}, which defaults to the voting
+     * period. Any extension that sets the voting period on construction (e.g. {GovernorSettings}) must precede this
+     * contract in the inheritance list (or have its initializer called first) so the check sees the configured value.
      */
     function __GovernorPreventLateQuorum_init(uint48 initialVoteExtension) internal onlyInitializing {
         __GovernorPreventLateQuorum_init_unchained(initialVoteExtension);
@@ -107,6 +111,8 @@ abstract contract GovernorPreventLateQuorumUpgradeable is Initializable, Governo
      * NOTE: {_tallyUpdated} adds `lateQuorumVoteExtension()` to `clock()` using `uint48` arithmetic, which is
      * safe under the default bound. Overriding this to a value close to (or greater than) `type(uint48).max`
      * can make that addition overflow and revert the quorum-reaching vote, bricking governance.
+     *
+     * NOTE: Called during construction, so must not depend on state set by a later base constructor.
      */
     function _maxLateQuorumVoteExtension() internal view virtual returns (uint256) {
         return votingPeriod();
